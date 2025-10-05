@@ -16,6 +16,7 @@ import { adminOrPublishedStatus } from '@/access/adminOrPublishedStatus'
 import { customerOnlyFieldAccess } from '@/access/customerOnlyFieldAccess'
 import { isSuperAdminSafe } from '@/access/userHelpers'
 import { ProductsCollection } from '@/collections/Products'
+import { productVariants } from '@/collections/Products/variants'
 import { Config, Page, Product } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
 import { getUserTenantIDs } from '@payloadcms/plugin-multi-tenant/utilities'
@@ -91,6 +92,9 @@ export const plugins: Plugin[] = [
     },
     products: {
       productsCollectionOverride: ProductsCollection,
+      variants: {
+        variantsCollectionOverride: productVariants
+      }
     },
   }),
 
@@ -102,6 +106,13 @@ export const plugins: Plugin[] = [
         products: {},
         media: {},
         variants: {},
+        variantTypes: {},    
+        variantOptions: {},  
+        // orders: {},  
+        // carts: {},  // Removed - carts should be shared across tenants since customers are shared       
+        // forms: {},  // Removed - forms should be shared across tenants since customers are shared   
+        // 'form-submissions': {}, // Removed - form-submissions should be shared across tenants 
+        
         // purchases: {},
         // supplierPayments: {},
         // supplier: {},

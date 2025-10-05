@@ -4,13 +4,11 @@ import { adminOnly } from '@/access/adminOnly'
 import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
 import { adminOrSelf } from '@/access/adminOrSelf'
 import { publicAccess } from '@/access/publicAccess'
-import { checkRole } from '@/access/utilities'
-
 
 export const Customers: CollectionConfig = {
   slug: 'customers',
   access: {
-    admin: ({ req: { user } }) => checkRole(['admin'], user),
+    // admin: ({ req: { user } }) => checkRole(['admin'], user),
     create: publicAccess,
     delete: adminOnly,
     read: adminOrSelf,

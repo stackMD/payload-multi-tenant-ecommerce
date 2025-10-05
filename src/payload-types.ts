@@ -431,6 +431,7 @@ export interface Media {
 export interface VariantOption {
   id: number;
   _variantOptions_options_order?: string | null;
+  tenant?: (number | null) | Tenant;
   variantType: number | VariantType;
   label: string;
   /**
@@ -447,6 +448,7 @@ export interface VariantOption {
  */
 export interface VariantType {
   id: number;
+  tenant?: (number | null) | Tenant;
   label: string;
   name: string;
   options?: {
@@ -957,6 +959,27 @@ export interface Variant {
   inventory?: number | null;
   priceInUSDEnabled?: boolean | null;
   priceInUSD?: number | null;
+  /**
+   * Auto-generated from product name + variant options
+   */
+  displayName?: string | null;
+  /**
+   * Unique SKU for this specific variant, if not provided, will be auto-generated from product SKU + options
+   */
+  variantSku: string;
+  /**
+   * Variant-specific cost price (overrides product base cost price)
+   */
+  costPrice?: number | null;
+  inStock?: boolean | null;
+  /**
+   * Current stock level for this variant (defaults to 0)
+   */
+  stock?: number | null;
+  /**
+   * Variant-specific image (optional)
+   */
+  image?: (number | null) | Media;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
@@ -1682,6 +1705,12 @@ export interface VariantsSelect<T extends boolean = true> {
   inventory?: T;
   priceInUSDEnabled?: T;
   priceInUSD?: T;
+  displayName?: T;
+  variantSku?: T;
+  costPrice?: T;
+  inStock?: T;
+  stock?: T;
+  image?: T;
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;
@@ -1692,6 +1721,7 @@ export interface VariantsSelect<T extends boolean = true> {
  * via the `definition` "variantTypes_select".
  */
 export interface VariantTypesSelect<T extends boolean = true> {
+  tenant?: T;
   label?: T;
   name?: T;
   options?: T;
@@ -1705,6 +1735,7 @@ export interface VariantTypesSelect<T extends boolean = true> {
  */
 export interface VariantOptionsSelect<T extends boolean = true> {
   _variantOptions_options_order?: T;
+  tenant?: T;
   variantType?: T;
   label?: T;
   value?: T;

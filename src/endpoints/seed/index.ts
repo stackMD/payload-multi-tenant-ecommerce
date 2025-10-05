@@ -1,15 +1,16 @@
-import type { CollectionSlug, GlobalSlug, Payload, PayloadRequest, File } from 'payload'
+import type { CollectionSlug, File, GlobalSlug, Payload, PayloadRequest } from 'payload'
 
+import { Address, Transaction, VariantOption } from '@/payload-types'
 import { contactFormData } from './contact-form'
 import { contactPageData } from './contact-page'
-import { productHatData } from './product-hat'
-import { productTshirtData, productTshirtVariant } from './product-tshirt'
 import { homePageData } from './home'
 import { imageHatData } from './image-hat'
+import { imageHero1Data } from './image-hero-1'
 import { imageTshirtBlackData } from './image-tshirt-black'
 import { imageTshirtWhiteData } from './image-tshirt-white'
-import { imageHero1Data } from './image-hero-1'
-import { Address, Transaction, VariantOption } from '@/payload-types'
+import { productHatData } from './product-hat'
+import { productTshirtData, productTshirtVariant } from './product-tshirt'
+import { seedSecondTenant } from './seed-second-tenant'
 
 const collections: CollectionSlug[] = [
   'categories',
@@ -111,7 +112,7 @@ export const seed = async ({
   payload.logger.info(`— Seeding customer and customer data...`)
 
   await payload.delete({
-    collection: 'users',
+    collection: 'customers',
     depth: 0,
     where: {
       email: {
@@ -138,6 +139,37 @@ export const seed = async ({
       ),
     ])
 
+  
+
+  // Create a default tenant for seeding
+  const defaultTenant = await payload.create({
+    collection: 'tenants',
+    data: {
+      name: 'Default Store',
+      slug: 'default',
+      domain: 'localhost:3000',
+    },
+  })
+
+  // Create a tenant admin user
+  const tenantAdmin = await payload.create({
+    collection: 'users',
+    data: {
+      email: 'tenant-admin@example.com',
+      password: 'password',
+      roles: ['user'],
+      username: 'tenant-admin',
+      tenants: [
+        {
+          tenant: defaultTenant.id,
+          roles: ['tenant-admin'],
+        },
+      ],
+    },
+  })
+
+  payload.logger.info(`— Created tenant admin: ${tenantAdmin.email}`)
+
   const [
     customer,
     imageHat,
@@ -149,7 +181,7 @@ export const seed = async ({
     hatsCategory,
   ] = await Promise.all([
     payload.create({
-      collection: 'users',
+      collection: 'customers',
       data: {
         name: 'Customer',
         email: 'customer@example.com',
@@ -159,22 +191,34 @@ export const seed = async ({
     }),
     payload.create({
       collection: 'media',
-      data: imageHatData,
+      data: {
+        ...imageHatData,
+        tenant: defaultTenant.id,
+      },
       file: imageHatBuffer,
     }),
     payload.create({
       collection: 'media',
-      data: imageTshirtBlackData,
+      data: {
+        ...imageTshirtBlackData,
+        tenant: defaultTenant.id,
+      },
       file: imageTshirtBlackBuffer,
     }),
     payload.create({
       collection: 'media',
-      data: imageTshirtWhiteData,
+      data: {
+        ...imageTshirtWhiteData,
+        tenant: defaultTenant.id,
+      },
       file: imageTshirtWhiteBuffer,
     }),
     payload.create({
       collection: 'media',
-      data: imageHero1Data,
+      data: {
+        ...imageHero1Data,
+        tenant: defaultTenant.id,
+      },
       file: heroBuffer,
     }),
 
@@ -183,6 +227,7 @@ export const seed = async ({
       data: {
         title: 'Accessories',
         slug: 'accessories',
+        tenant: defaultTenant.id,
       },
     }),
 
@@ -191,6 +236,7 @@ export const seed = async ({
       data: {
         title: 'T-Shirts',
         slug: 'tshirts',
+        tenant: defaultTenant.id,
       },
     }),
 
@@ -199,6 +245,7 @@ export const seed = async ({
       data: {
         title: 'Hats',
         slug: 'hats',
+        tenant: defaultTenant.id,
       },
     }),
   ])
@@ -210,6 +257,7 @@ export const seed = async ({
     data: {
       name: 'size',
       label: 'Size',
+      tenant: defaultTenant.id,
     },
   })
 
@@ -221,6 +269,7 @@ export const seed = async ({
       data: {
         ...option,
         variantType: sizeVariantType.id,
+        tenant: defaultTenant.id,
       },
     })
     sizeVariantOptionsResults.push(result)
@@ -233,6 +282,7 @@ export const seed = async ({
     data: {
       name: 'color',
       label: 'Color',
+      tenant: defaultTenant.id,
     },
   })
 
@@ -243,6 +293,7 @@ export const seed = async ({
         data: {
           ...option,
           variantType: colorVariantType.id,
+          tenant: defaultTenant.id,
         },
       })
     }),
@@ -253,29 +304,35 @@ export const seed = async ({
   const productHat = await payload.create({
     collection: 'products',
     depth: 0,
-    data: productHatData({
-      galleryImage: imageHat,
-      metaImage: imageHat,
-      variantTypes: [colorVariantType],
-      categories: [hatsCategory],
-      relatedProducts: [],
-    }),
+    data: {
+      ...productHatData({
+        galleryImage: imageHat,
+        metaImage: imageHat,
+        variantTypes: [colorVariantType],
+        categories: [hatsCategory],
+        relatedProducts: [],
+      }),
+      tenant: defaultTenant.id,
+    },
   })
 
   const productTshirt = await payload.create({
     collection: 'products',
     depth: 0,
-    data: productTshirtData({
-      galleryImages: [
-        { image: imageTshirtBlack, variantOption: black },
-        { image: imageTshirtWhite, variantOption: white },
-      ],
-      metaImage: imageTshirtBlack,
-      contentImage: imageHero,
-      variantTypes: [colorVariantType, sizeVariantType],
-      categories: [tshirtsCategory],
-      relatedProducts: [productHat],
-    }),
+    data: {
+      ...productTshirtData({
+        galleryImages: [
+          { image: imageTshirtBlack, variantOption: black },
+          { image: imageTshirtWhite, variantOption: white },
+        ],
+        metaImage: imageTshirtBlack,
+        contentImage: imageHero,
+        variantTypes: [colorVariantType, sizeVariantType],
+        categories: [tshirtsCategory],
+        relatedProducts: [productHat],
+      }),
+      tenant: defaultTenant.id,
+    },
   })
 
   let hoodieID: number | string = productTshirt.id
@@ -294,10 +351,13 @@ export const seed = async ({
       payload.create({
         collection: 'variants',
         depth: 0,
-        data: productTshirtVariant({
-          product: productTshirt,
-          variantOptions: [variantOption, white],
-        }),
+        data: {
+          ...productTshirtVariant({
+            product: productTshirt,
+            variantOptions: [variantOption, white],
+          }),
+          tenant: defaultTenant.id,
+        },
       }),
     ),
   )
@@ -307,11 +367,14 @@ export const seed = async ({
       payload.create({
         collection: 'variants',
         depth: 0,
-        data: productTshirtVariant({
-          product: productTshirt,
-          variantOptions: [variantOption, black],
-          ...(variantOption.value === 'medium' ? { inventory: 0 } : {}),
-        }),
+        data: {
+          ...productTshirtVariant({
+            product: productTshirt,
+            variantOptions: [variantOption, black],
+            ...(variantOption.value === 'medium' ? { inventory: 0 } : {}),
+          }),
+          tenant: defaultTenant.id,
+        },
       }),
     ),
   )
@@ -321,7 +384,10 @@ export const seed = async ({
   const contactForm = await payload.create({
     collection: 'forms',
     depth: 0,
-    data: contactFormData(),
+    data: {
+      ...contactFormData(),
+      tenant: defaultTenant.id,
+    },
   })
 
   payload.logger.info(`— Seeding pages...`)
@@ -330,17 +396,23 @@ export const seed = async ({
     payload.create({
       collection: 'pages',
       depth: 0,
-      data: homePageData({
-        contentImage: imageHero,
-        metaImage: imageHat,
-      }),
+      data: {
+        ...homePageData({
+          contentImage: imageHero,
+          metaImage: imageHat,
+        }),
+        tenant: defaultTenant.id,
+      },
     }),
     payload.create({
       collection: 'pages',
       depth: 0,
-      data: contactPageData({
-        contactForm: contactForm,
-      }),
+      data: {
+        ...contactPageData({
+          contactForm: contactForm,
+        }),
+        tenant: defaultTenant.id,
+      },
     }),
   ])
 
@@ -410,6 +482,7 @@ export const seed = async ({
     data: {
       customer: customer.id,
       currency: 'USD',
+      // tenant: defaultTenant.id, // Removed - carts are now shared across tenants
       items: [
         {
           product: productTshirt.id,
@@ -428,6 +501,7 @@ export const seed = async ({
     data: {
       currency: 'USD',
       createdAt: oldTimestamp,
+      // tenant: defaultTenant.id, // Removed - carts are now shared across tenants
       items: [
         {
           product: productHat.id,
@@ -445,6 +519,7 @@ export const seed = async ({
       currency: 'USD',
       purchasedAt: new Date().toISOString(),
       subtotal: 7499,
+      // tenant: defaultTenant.id, // Removed - carts are now shared across tenants
       items: [
         {
           product: productTshirt.id,
@@ -475,6 +550,7 @@ export const seed = async ({
       currency: 'USD',
       customer: customer.id,
       shippingAddress: baseAddressUSData,
+      tenant: defaultTenant.id,
       items: [
         {
           product: productTshirt.id,
@@ -499,6 +575,7 @@ export const seed = async ({
       currency: 'USD',
       customer: customer.id,
       shippingAddress: baseAddressUSData,
+      tenant: defaultTenant.id,
       items: [
         {
           product: productTshirt.id,
@@ -585,6 +662,16 @@ export const seed = async ({
       },
     }),
   ])
+
+  await seedSecondTenant({
+    payload,
+    assets: {
+      imageHat: imageHatBuffer,
+      imageTshirtBlack: imageTshirtBlackBuffer,
+      imageTshirtWhite: imageTshirtWhiteBuffer,
+      hero: heroBuffer,
+    },
+  })
 
   payload.logger.info('Seeded database successfully!')
 }

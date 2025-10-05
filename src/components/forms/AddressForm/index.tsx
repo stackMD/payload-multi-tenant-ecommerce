@@ -1,11 +1,6 @@
 'use client'
-import React, { useCallback } from 'react'
-import { useForm } from 'react-hook-form'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { useAddresses } from '@payloadcms/plugin-ecommerce/client/react'
-import { defaultCountries as supportedCountries } from '@payloadcms/plugin-ecommerce/client/react'
-import { Address, Config } from '@/payload-types'
 import {
   Select,
   SelectContent,
@@ -13,12 +8,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { Address, Config } from '@/payload-types'
+import { useAuth } from '@/providers/Auth'
+import { defaultCountries as supportedCountries, useAddresses } from '@payloadcms/plugin-ecommerce/client/react'
+import React, { useCallback } from 'react'
+import { useForm } from 'react-hook-form'
 
-import { titles } from './constants'
-import { Button } from '@/components/ui/button'
-import { deepMergeSimple } from 'payload/shared'
 import { FormError } from '@/components/forms/FormError'
 import { FormItem } from '@/components/forms/FormItem'
+import { Message } from '@/components/Message'
+import { Button } from '@/components/ui/button'
+import { deepMergeSimple } from 'payload/shared'
+import { titles } from './constants'
 
 type AddressFormValues = {
   title?: string | null
@@ -50,6 +51,8 @@ export const AddressForm: React.FC<Props> = ({
   callback,
   skipSubmission,
 }) => {
+  const { user } = useAuth()
+  
   const {
     register,
     handleSubmit,
@@ -66,6 +69,11 @@ export const AddressForm: React.FC<Props> = ({
       const newData = deepMergeSimple(initialData || {}, data)
 
       if (!skipSubmission) {
+        // Check if user is authenticated before making API calls
+        if (!user) {
+          throw new Error('User must be logged in to update or create an address')
+        }
+
         if (addressID) {
           await updateAddress(addressID, newData)
         } else {
@@ -77,11 +85,14 @@ export const AddressForm: React.FC<Props> = ({
         callback(newData)
       }
     },
-    [initialData, skipSubmission, callback, addressID, updateAddress, createAddress],
+    [initialData, skipSubmission, callback, addressID, updateAddress, createAddress, user],
   )
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
+      {!user && !skipSubmission && (
+        <Message error="You must be logged in to save address information." />
+      )}
       <div className="flex flex-col gap-4 mb-8">
         <div className="flex flex-col md:flex-row gap-4">
           <FormItem className="shrink">

@@ -15,9 +15,14 @@ import { useForm } from 'react-hook-form'
 type FormData = {
   email: string
   password: string
+  userType: 'user' | 'customer'
 }
 
-export const LoginForm: React.FC = () => {
+type LoginFormProps = {
+  userType?: 'user' | 'customer'
+}
+
+export const LoginForm: React.FC<LoginFormProps> = ({ userType = 'customer' }) => {
   const searchParams = useSearchParams()
   const allParams = searchParams.toString() ? `?${searchParams.toString()}` : ''
   const redirect = useRef(searchParams.get('redirect'))
@@ -29,7 +34,11 @@ export const LoginForm: React.FC = () => {
     formState: { errors, isLoading },
     handleSubmit,
     register,
-  } = useForm<FormData>()
+  } = useForm<FormData>({
+    defaultValues: {
+      userType,
+    },
+  })
 
   const onSubmit = useCallback(
     async (data: FormData) => {
@@ -47,6 +56,7 @@ export const LoginForm: React.FC = () => {
   return (
     <form className="" onSubmit={handleSubmit(onSubmit)}>
       <Message className="classes.message" error={error} />
+      <input type="hidden" {...register('userType')} />
       <div className="flex flex-col gap-8">
         <FormItem>
           <Label htmlFor="email">Email</Label>

@@ -1,35 +1,23 @@
 import { isSuperAdminSafe, isUser } from '@/access/userHelpers'
-import { getUserTenantIDs } from '@/utilities/getUserTenantIDs'
-import type { Access, AccessResult } from 'payload'
+import type { Access } from 'payload'
 
 /**
- * The ID of the document matches that of the user or the user is an admin.
+ * The ID of the document matches that of the user or the user is a super admin.
  *
  * Useful to allow users to manage their own account, but not others.
+ * Only super admins get elevated access - tenant admins are treated like regular users.
  */
 export const adminOrSelf: Access = ({ req }) => {
   if (!req.user) {
     return false
   }
 
-  // Check if user is a User type and is super admin
+  // Only super admins get elevated access
   if (isUser(req.user) && isSuperAdminSafe(req.user)) {
     return true
   }
 
-  // Check if user is a User type and has tenant admin access
-  if (isUser(req.user)) {
-    const tenantIDs = getUserTenantIDs(req.user, 'tenant-admin')
-    if (tenantIDs.length > 0) {
-      return {
-        tenant: {
-          in: tenantIDs,
-        },
-      } as AccessResult
-    }
-  }
-
-  // For any authenticated user (User or Customer), allow access to their own record
+  // For any authenticated user (User or Customer), allow access to their own record only
   return {
     id: {
       equals: req.user.id,
