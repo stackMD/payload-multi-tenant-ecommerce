@@ -112,13 +112,6 @@ export const plugins: Plugin[] = [
         // carts: {},  // Removed - carts should be shared across tenants since customers are shared       
         // forms: {},  // Removed - forms should be shared across tenants since customers are shared   
         // 'form-submissions': {}, // Removed - form-submissions should be shared across tenants 
-        
-        // purchases: {},
-        // supplierPayments: {},
-        // supplier: {},
-        // sales: {},
-        // salesItems: {},
-        // saleProfits: {},
       },
       tenantField: {
         access: {
