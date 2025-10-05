@@ -1,30 +1,23 @@
 import { isCustomer, isSuperAdminSafe, isUser } from '@/access/userHelpers'
-import { getUserTenantIDs } from '@/utilities/getUserTenantIDs'
 import type { Access, AccessResult } from 'payload'
 
+/**
+ * Access control for customer-owned records (orders, carts, addresses).
+ * - Super admins have full access
+ * - Customers can only access their own records
+ * - Tenant admins have no access
+ */
 export const adminOrCustomerOwner: Access = ({ req }) => {
   if (!req.user) {
     return false
   }
 
-  // Check if user is a User type and is super admin
+  // Check if user is a User type and is super admin - full access
   if (isUser(req.user) && isSuperAdminSafe(req.user)) {
     return true
   }
 
-  // Check if user is a User type and has tenant admin access
-  if (isUser(req.user)) {
-    const tenantIDs = getUserTenantIDs(req.user, 'tenant-admin')
-    if (tenantIDs.length > 0) {
-      return {
-        tenant: {
-          in: tenantIDs,
-        },
-      } as AccessResult
-    }
-  }
-
-  // Check if user is a Customer and allow access to their own records
+  // Check if user is a Customer and allow access to their own records only
   if (isCustomer(req.user)) {
     return {
       customer: {
@@ -33,5 +26,6 @@ export const adminOrCustomerOwner: Access = ({ req }) => {
     } as AccessResult
   }
 
+  // For tenant admins and other users, no access to customer-owned records
   return false
 }

@@ -1,16 +1,16 @@
 import type { CollectionConfig } from 'payload'
 
-import { adminOnly } from '@/access/adminOnly'
 import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
 import { adminOrSelf } from '@/access/adminOrSelf'
-import { publicAccess } from '@/access/publicAccess'
+import { publicOrSuperAdmin } from '@/access/publicOrSuperAdmin'
+import { superAdminOnly } from '@/access/superAdminOnly'
 
 export const Customers: CollectionConfig = {
   slug: 'customers',
   access: {
     // admin: ({ req: { user } }) => checkRole(['admin'], user),
-    create: publicAccess,
-    delete: adminOnly,
+    create: publicOrSuperAdmin,
+    delete: superAdminOnly,
     read: adminOrSelf,
     update: adminOrSelf,
   },

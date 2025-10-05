@@ -386,7 +386,7 @@ export const seed = async ({
     depth: 0,
     data: {
       ...contactFormData(),
-      tenant: defaultTenant.id,
+      // tenant: defaultTenant.id,
     },
   })
 
@@ -550,7 +550,7 @@ export const seed = async ({
       currency: 'USD',
       customer: customer.id,
       shippingAddress: baseAddressUSData,
-      tenant: defaultTenant.id,
+      // tenant: defaultTenant.id,
       items: [
         {
           product: productTshirt.id,
@@ -575,7 +575,7 @@ export const seed = async ({
       currency: 'USD',
       customer: customer.id,
       shippingAddress: baseAddressUSData,
-      tenant: defaultTenant.id,
+      // tenant: defaultTenant.id,
       items: [
         {
           product: productTshirt.id,

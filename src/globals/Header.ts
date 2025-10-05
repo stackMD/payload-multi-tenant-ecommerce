@@ -1,11 +1,13 @@
 import type { GlobalConfig } from 'payload'
 
+import { superAdminOnly } from '@/access/superAdminOnly'
 import { link } from '@/fields/link'
 
 export const Header: GlobalConfig = {
   slug: 'header',
   access: {
-    read: () => true,
+    read: superAdminOnly,
+    update: superAdminOnly,
   },
   fields: [
     {

@@ -9,17 +9,17 @@ import { Plugin } from 'payload'
 
 import { stripeAdapter } from '@payloadcms/plugin-ecommerce/payments/stripe'
 
-import { adminOnly } from '@/access/adminOnly'
 import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
 import { adminOrCustomerOwner } from '@/access/adminOrCustomerOwner'
 import { adminOrPublishedStatus } from '@/access/adminOrPublishedStatus'
 import { customerOnlyFieldAccess } from '@/access/customerOnlyFieldAccess'
-import { isSuperAdminSafe } from '@/access/userHelpers'
+import { superAdminOnly } from '@/access/superAdminOnly'
+import { isSuperAdminSafe, isUser } from '@/access/userHelpers'
 import { ProductsCollection } from '@/collections/Products'
 import { productVariants } from '@/collections/Products/variants'
 import { Config, Page, Product } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
-import { getUserTenantIDs } from '@payloadcms/plugin-multi-tenant/utilities'
+import { getUserTenantIDs } from '@/utilities/getUserTenantIDs'
 
 const generateTitle: GenerateTitle<Product | Page> = ({ doc }) => {
   return doc?.title ? `${doc.title} | Payload Ecommerce Template` : 'Payload Ecommerce Template'
@@ -72,7 +72,7 @@ export const plugins: Plugin[] = [
   }),
   ecommercePlugin({
     access: {
-      adminOnly,
+      adminOnly: superAdminOnly,
       adminOnlyFieldAccess,
       adminOrCustomerOwner,
       adminOrPublishedStatus,
@@ -107,8 +107,8 @@ export const plugins: Plugin[] = [
         media: {},
         variants: {},
         variantTypes: {},    
-        variantOptions: {},  
-        // orders: {},  
+        variantOptions: {},
+        // orders: {},  // Removed - orders should be shared across tenants since customers are shared
         // carts: {},  // Removed - carts should be shared across tenants since customers are shared       
         // forms: {},  // Removed - forms should be shared across tenants since customers are shared   
         // 'form-submissions': {}, // Removed - form-submissions should be shared across tenants 
@@ -120,7 +120,11 @@ export const plugins: Plugin[] = [
             if (isSuperAdminSafe(req.user)) {
               return true
             }
-            return getUserTenantIDs(req.user).length > 0
+            // Only Users (not Customers) can have tenant access
+            if (isUser(req.user)) {
+              return getUserTenantIDs(req.user).length > 0
+            }
+            return false
           },
         },
       },

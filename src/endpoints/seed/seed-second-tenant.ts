@@ -367,7 +367,7 @@ export const seedSecondTenant = async ({ payload, assets }: SeedSecondTenantArgs
     depth: 0,
     data: {
       ...secondTenantFormPayload,
-      tenant: secondTenant.id,
+      // tenant: secondTenant.id,
     },
   })
 
@@ -552,7 +552,7 @@ export const seedSecondTenant = async ({ payload, assets }: SeedSecondTenantArgs
       currency: 'USD',
       customer: customer.id,
       shippingAddress: baseAddressUSData,
-      tenant: secondTenant.id,
+      // tenant: secondTenant.id,
       items: [
         {
           product: productTshirt.id,
@@ -576,7 +576,7 @@ export const seedSecondTenant = async ({ payload, assets }: SeedSecondTenantArgs
       currency: 'USD',
       customer: customer.id,
       shippingAddress: baseAddressUSData,
-      tenant: secondTenant.id,
+      // tenant: secondTenant.id,
       items: [
         {
           product: productTshirt.id,
